@@ -19,7 +19,7 @@ on:
 
 jobs:
   separate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 90
     steps:
       - uses: actions/setup-python@v5
@@ -27,7 +27,10 @@ jobs:
           python-version: "3.11"
 
       - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+        run: |
+          sudo rm -f /etc/apt/sources.list.d/microsoft* /etc/apt/sources.list.d/*microsoft*
+          sudo apt-get update || true
+          sudo apt-get install -y ffmpeg
 
       - name: Install demucs (CPU) and yt-dlp
         run: |
