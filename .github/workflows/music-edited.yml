@@ -34,8 +34,9 @@ jobs:
 
       - name: Install demucs (CPU) and yt-dlp
         run: |
+          pip install "numpy<2"
           pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
-          pip install demucs yt-dlp
+          pip install demucs yt-dlp soundfile
 
       - name: Download song
         env:
