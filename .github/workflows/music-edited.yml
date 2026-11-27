@@ -1,0 +1,56 @@
+name: Separate Song
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "קישור לשיר (ישיר או יוטיוב)"
+        required: true
+        type: string
+      model:
+        description: "מודל הפרדה"
+        required: false
+        default: "htdemucs"
+        type: choice
+        options:
+          - htdemucs
+          - htdemucs_ft
+          - mdx_extra
+
+jobs:
+  separate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install demucs (CPU) and yt-dlp
+        run: |
+          pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+          pip install demucs yt-dlp
+
+      - name: Download song
+        env:
+          SONG_URL: ${{ inputs.url }}
+        run: |
+          yt-dlp -x --audio-format wav --no-playlist -o "song.%(ext)s" "$SONG_URL"
+          ls -lh song.*
+
+      - name: Separate vocals / playback
+        env:
+          MODEL: ${{ inputs.model }}
+        run: |
+          demucs -n "$MODEL" --two-stems=vocals -o out song.wav
+          find out -type f
+
+      - name: Upload result
+        uses: actions/upload-artifact@v4
+        with:
+          name: separated-song
+          path: out/**/*.wav
+          retention-days: 7
